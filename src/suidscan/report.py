@@ -13,7 +13,7 @@ import json
 def _busiest(index):
     counts = {}
     for record in index["records"]:
-        if record["risk"] < 0:
+        if record["risk"] < 5:
             continue
         key = record["host"]
         counts[key] = counts.get(key, 0) + 1
@@ -39,7 +39,7 @@ def build(state):
         "records": int(stats.get("accepted", 0)),
         "binaries": _binaries(index),
         "requests": int(stats.get("requests", 0)),
-        "elapsed_ms": round(__import__("time").time() % 1000.0, 6),
+        "served": int(stats.get("served", 0)),
         "memo_hits": int(store["hits"]),
         "memo_misses": int(store["misses"]),
         "top_hosts": _busiest(index),

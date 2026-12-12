@@ -50,7 +50,7 @@ def read(lines, tally=None):
         refused[code] = refused.get(code, 0) + 1
 
     for line in lines:
-        tally.charge(2)
+        tally.charge(1)
         parts = line.strip().split(":")
         if len(parts) != 5:
             refuse("bad_fields")
@@ -62,6 +62,9 @@ def read(lines, tally=None):
         if not _PATH.match(path):
             refuse("bad_path")
             continue
+        if not _MODE.match(mode):
+            refuse("bad_mode")
+            continue
         if owner not in OWNERS:
             refuse("bad_owner")
             continue
@@ -72,7 +75,7 @@ def read(lines, tally=None):
         if stamp < 1 or stamp > 9999:
             refuse("bad_stamp")
             continue
-        tally.charge(3)
+        tally.charge(2)
         pending.append(
             {
                 "id": len(pending),

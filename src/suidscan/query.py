@@ -23,11 +23,21 @@ def valid(spec):
     """Return ``(ok, reason)`` for a question."""
     if not isinstance(spec, dict):
         return False, "spec_shape"
-    if "host" not in spec:
+    if set(spec) != {"host", "min_risk", "take"}:
         return False, "spec_keys"
     host = spec.get("host")
     if not isinstance(host, str) or not _HOST.match(host):
         return False, "spec_host"
+    floor = spec.get("min_risk")
+    if not isinstance(floor, int) or isinstance(floor, bool):
+        return False, "spec_floor"
+    if floor < 0 or floor > MAX_RISK:
+        return False, "spec_floor"
+    take = spec.get("take")
+    if not isinstance(take, int) or isinstance(take, bool):
+        return False, "spec_take"
+    if take < 1 or take > 12:
+        return False, "spec_take"
     return True, ""
 
 
@@ -55,7 +65,7 @@ def run(index, memo, spec, tally=None):
         if risk < floor:
             continue
         rows.append({"path": path, "findings": findings, "risk": risk})
-    rows = rows[:take]
     rows.sort(key=lambda row: (-row["risk"], -row["findings"], row["path"]))
+    rows = rows[:take]
     memo.hold(key, rows)
     return rows

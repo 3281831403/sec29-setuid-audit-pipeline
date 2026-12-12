@@ -21,7 +21,9 @@ def build(records, tally=None):
     groups = {}
     for record in records:
         tally.charge(1)
-        groups.setdefault(record["host"], {}).setdefault(record["path"], [record["id"]])
+        groups.setdefault(record["host"], {}).setdefault(record["path"], []).append(
+            record["id"]
+        )
         tally.charge(1)
     return {
         "records": list(records),
@@ -51,21 +53,14 @@ def serialize(index, tally=None):
                 record["risk"],
             ]
         )
-    packed = [
-        {"id": row[0], "host": row[1], "path": row[2], "mode": row[3], "owner": row[4], "seq": row[5], "risk": row[6]}
-        for row in rows
-    ]
+    packed = rows
     payload = {
         "m": _MAGIC,
         "q": names,
         "o": list(OWNERS),
         "r": packed,
-        "g": {
-            name: {path: list(ids) for path, ids in sorted(paths.items())}
-            for name, paths in sorted(index["groups"].items())
-        },
     }
-    return json.dumps(payload, indent=1, sort_keys=True).encode("utf-8")
+    return json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
 
 
 def deserialize(data):
